@@ -52,35 +52,3 @@ For component integration guides, please refer to the [docs directory](https://g
 | User Guide | [docs/en](https://github.com/shiyindaxiaojie/eden-demo-cola/tree/main/docs/en) |
 | Dependencies | [eden-architect](https://github.com/shiyindaxiaojie/eden-architect) |
 | Changelog | [CHANGELOG](https://github.com/shiyindaxiaojie/eden-demo-cola/blob/main/CHANGELOG.md) |
-
----
-
-## 📚 Documentation Structure
-
-```mermaid
-flowchart LR
-    subgraph README["README"]
-        R["Project Entry<br/>Quick overview & start"]
-    end
-    
-    subgraph Wiki["Wiki (here)"]
-        W["Knowledge Base<br/>Concepts, principles, design"]
-    end
-    
-    subgraph Docs["docs/"]
-        D["User Guide<br/>Configuration, integration"]
-    end
-    
-    README --> Wiki
-    README --> Docs
-    
-    style README fill:#87CEEB
-    style Wiki fill:#90EE90
-    style Docs fill:#FFB6C1
-```
-
-| Location | Purpose | Content |
-|----------|---------|---------|
-| **Wiki** | Knowledge Base | Concepts, principles, design philosophy |
-| **docs/** | User Guide | Configuration, integration, deployment |
-| **README** | Entry Point | Quick overview, quick start |

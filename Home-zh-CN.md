@@ -52,35 +52,3 @@
 | 使用指南 | [docs/zh-CN](https://github.com/shiyindaxiaojie/eden-demo-cola/tree/main/docs/zh-CN) |
 | 依赖项目 | [eden-architect](https://github.com/shiyindaxiaojie/eden-architect) |
 | 更新日志 | [CHANGELOG](https://github.com/shiyindaxiaojie/eden-demo-cola/blob/main/CHANGELOG.md) |
-
----
-
-## 📚 文档结构
-
-```mermaid
-flowchart LR
-    subgraph README["README"]
-        R["项目入口<br/>快速概览与启动"]
-    end
-    
-    subgraph Wiki["Wiki（当前位置）"]
-        W["知识库<br/>概念、原则、设计"]
-    end
-    
-    subgraph Docs["docs/"]
-        D["使用指南<br/>配置、集成"]
-    end
-    
-    README --> Wiki
-    README --> Docs
-    
-    style README fill:#87CEEB
-    style Wiki fill:#90EE90
-    style Docs fill:#FFB6C1
-```
-
-| 位置 | 用途 | 内容 |
-|------|------|------|
-| **Wiki** | 知识库 | 概念、原则、设计理念 |
-| **docs/** | 使用指南 | 配置、集成、部署 |
-| **README** | 入口 | 快速概览、快速启动 |
