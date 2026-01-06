@@ -4,7 +4,7 @@
 
 This Wiki is the **knowledge base** for the eden-demo-cola project, focusing on architecture design, principles, and best practices.
 
-For component integration guides, please refer to the [docs directory](https://github.com/shiyindaxiaojie/eden-demo-cola/tree/main/docs).
+For component integration guides, please refer to the [docs directory](https://github.com/shiyindaxiaojie/eden-demo-cola/tree/main/docs/en/README.md).
 
 **🌐 Language: English | [中文](Home-zh-CN)**
 

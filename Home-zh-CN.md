@@ -4,7 +4,7 @@
 
 本 Wiki 是 eden-demo-cola 项目的**知识库**，专注于架构设计、原则和最佳实践。
 
-组件集成指南请参考 [docs 目录](https://github.com/shiyindaxiaojie/eden-demo-cola/tree/main/docs)。
+组件集成指南请参考 [docs 目录](https://github.com/shiyindaxiaojie/eden-demo-cola/tree/main/docs/zh-CN/README.md)。
 
 **🌐 Language: [English](Home) | 中文**
 
