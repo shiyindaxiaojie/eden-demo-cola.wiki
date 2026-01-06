@@ -1,8 +1,10 @@
-# Git 分支管理
+# Git Workflow
 
-在敏捷开发场景下，传统 GitFlow 显得过于复杂。本项目采用简化的分支策略，适合快速迭代。
+**🌐 Language: English | [中文](Git-Workflow-zh-CN)**
 
-## 分支模型
+In agile development scenarios, traditional GitFlow can be overly complex. This project uses a simplified branch strategy suitable for rapid iteration.
+
+## Branch Model
 
 ```mermaid
 gitGraph
@@ -38,100 +40,100 @@ gitGraph
     merge hotfix/security
 ```
 
-## 分支类型
+## Branch Types
 
-| 分支类型 | 命名规范 | 生命周期 | 说明 |
-|----------|----------|----------|------|
-| main | main | 永久 | 生产代码，始终可部署 |
-| develop | develop | 永久 | 开发主线，集成功能 |
-| feature | feature/xxx | 临时 | 新功能开发 |
-| hotfix | hotfix/xxx | 临时 | 生产紧急修复 |
-| release | release/x.x.x | 临时 | 版本发布准备 |
+| Branch Type | Naming Convention | Lifecycle | Description |
+|-------------|-------------------|-----------|-------------|
+| main | main | Permanent | Production code, always deployable |
+| develop | develop | Permanent | Development mainline, feature integration |
+| feature | feature/xxx | Temporary | New feature development |
+| hotfix | hotfix/xxx | Temporary | Production emergency fixes |
+| release | release/x.x.x | Temporary | Release preparation |
 
-## 工作流程
+## Workflow
 
-### 1. 功能开发
+### 1. Feature Development
 
 ```bash
-# 从 develop 创建功能分支
+# Create feature branch from develop
 git checkout develop
 git pull origin develop
 git checkout -b feature/user-login
 
-# 开发完成后提交
+# Commit after development
 git add .
 git commit -m "feat: implement user login"
 
-# 推送并创建 PR
+# Push and create PR
 git push origin feature/user-login
-# 在 GitHub/GitLab 创建 Pull Request 到 develop
+# Create Pull Request to develop on GitHub/GitLab
 ```
 
-### 2. 代码审查
+### 2. Code Review
 
 ```mermaid
 flowchart LR
-    A["创建 PR"] --> B["代码审查"]
-    B --> C{"审查通过?"}
-    C -->|是| D["合并到 develop"]
-    C -->|否| E["修改代码"]
+    A["Create PR"] --> B["Code Review"]
+    B --> C{"Review Passed?"}
+    C -->|Yes| D["Merge to develop"]
+    C -->|No| E["Modify Code"]
     E --> B
-    D --> F["删除功能分支"]
+    D --> F["Delete feature branch"]
 ```
 
-### 3. 版本发布
+### 3. Version Release
 
 ```bash
-# 从 develop 创建发布分支
+# Create release branch from develop
 git checkout develop
 git checkout -b release/1.1.0
 
-# 修复发布问题、更新版本号
+# Fix release issues, update version number
 git commit -m "chore: bump version to 1.1.0"
 
-# 合并到 main 并打标签
+# Merge to main and tag
 git checkout main
 git merge release/1.1.0
 git tag -a v1.1.0 -m "Release v1.1.0"
 git push origin main --tags
 
-# 合并回 develop
+# Merge back to develop
 git checkout develop
 git merge release/1.1.0
 git push origin develop
 
-# 删除发布分支
+# Delete release branch
 git branch -d release/1.1.0
 ```
 
-### 4. 热修复
+### 4. Hotfix
 
 ```bash
-# 从 main 创建热修复分支
+# Create hotfix branch from main
 git checkout main
 git checkout -b hotfix/security-fix
 
-# 修复问题
+# Fix the issue
 git commit -m "fix: security vulnerability"
 
-# 合并到 main 并打标签
+# Merge to main and tag
 git checkout main
 git merge hotfix/security-fix
 git tag -a v1.1.1 -m "Hotfix v1.1.1"
 git push origin main --tags
 
-# 合并到 develop
+# Merge to develop
 git checkout develop
 git merge hotfix/security-fix
 git push origin develop
 
-# 删除热修复分支
+# Delete hotfix branch
 git branch -d hotfix/security-fix
 ```
 
-## 提交规范
+## Commit Convention
 
-### Commit Message 格式
+### Commit Message Format
 
 ```
 <type>(<scope>): <subject>
@@ -141,79 +143,80 @@ git branch -d hotfix/security-fix
 <footer>
 ```
 
-### Type 类型
+### Type Categories
 
-| 类型 | 说明 |
-|------|------|
-| feat | 新功能 |
-| fix | Bug 修复 |
-| docs | 文档更新 |
-| style | 代码格式（不影响功能） |
-| refactor | 重构（不是新功能或修复） |
-| perf | 性能优化 |
-| test | 测试相关 |
-| chore | 构建/工具变动 |
+| Type | Description |
+|------|-------------|
+| feat | New feature |
+| fix | Bug fix |
+| docs | Documentation update |
+| style | Code formatting (no functional change) |
+| refactor | Refactoring (not new feature or fix) |
+| perf | Performance optimization |
+| test | Test related |
+| chore | Build/tool changes |
 
-### 示例
+### Examples
 
 ```bash
-# 新功能
+# New feature
 git commit -m "feat(user): add user registration"
 
-# Bug 修复
+# Bug fix
 git commit -m "fix(auth): fix token expiration issue"
 
-# 文档更新
+# Documentation update
 git commit -m "docs: update README"
 
-# 重构
+# Refactoring
 git commit -m "refactor(order): simplify order processing logic"
 ```
 
-## 保护规则
+## Protection Rules
 
-### main 分支
+### main Branch
 
-- ✅ 禁止直接推送
-- ✅ 需要 Pull Request
-- ✅ 需要代码审查（至少 1 人）
-- ✅ 需要 CI 通过
-- ✅ 禁止强制推送
+- ✅ No direct push
+- ✅ Requires Pull Request
+- ✅ Requires code review (at least 1 person)
+- ✅ Requires CI pass
+- ✅ No force push
 
-### develop 分支
+### develop Branch
 
-- ✅ 需要 Pull Request
-- ✅ 需要代码审查
-- ✅ 需要 CI 通过
+- ✅ Requires Pull Request
+- ✅ Requires code review
+- ✅ Requires CI pass
 
-## 冲突解决
+## Conflict Resolution
 
 ```bash
-# 更新本地 develop
+# Update local develop
 git checkout develop
 git pull origin develop
 
-# 切换到功能分支并 rebase
+# Switch to feature branch and rebase
 git checkout feature/xxx
 git rebase develop
 
-# 解决冲突后继续
+# Continue after resolving conflicts
 git add .
 git rebase --continue
 
-# 强制推送（仅限个人分支）
+# Force push (only for personal branches)
 git push origin feature/xxx --force-with-lease
 ```
 
-## 最佳实践
+## Best Practices
 
-1. **小步提交**：每个提交只做一件事
-2. **频繁同步**：经常从 develop 拉取更新
-3. **及时清理**：合并后删除功能分支
-4. **有意义的提交信息**：清晰描述变更内容
-5. **代码审查**：所有代码必须经过审查
+1. **Small commits**: Each commit does one thing
+2. **Frequent sync**: Regularly pull updates from develop
+3. **Timely cleanup**: Delete feature branches after merge
+4. **Meaningful commit messages**: Clearly describe changes
+5. **Code review**: All code must be reviewed
 
-## 下一步
+## Next Steps
 
-- [[持续集成|CI-CD]] - 配置自动化流水线
-- [[快速开始|Quick-Start]] - 开始开发
+- [[FAQ|FAQ]] - Frequently asked questions
+- [[COLA Architecture Overview|COLA-Architecture]] - Architecture design
+
