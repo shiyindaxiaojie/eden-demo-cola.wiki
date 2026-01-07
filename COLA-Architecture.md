@@ -1,180 +1,174 @@
-# COLA 架构概述
+# COLA Architecture Overview
 
-## 什么是 COLA
+**🌐 Language: English | [中文](COLA-Architecture-zh-CN)**
 
-COLA（Clean Object-oriented Layered Architecture）是阿里巴巴开源的应用架构，它融合了多种架构思想：
+## What is COLA
 
-- **整洁架构**（Clean Architecture）
-- **六边形架构**（Hexagonal Architecture）
-- **洋葱架构**（Onion Architecture）
-- **DDD 领域驱动设计**
-- **CQRS 命令查询分离**
-- **SOLID 设计原则**
+COLA (Clean Object-oriented Layered Architecture) is an application architecture open-sourced by Alibaba, integrating multiple architectural concepts:
 
-## 核心理念
+| Architectural Concept | Manifestation in COLA |
+|-----------------------|----------------------|
+| Clean Architecture | Business logic at center, no external dependencies |
+| Hexagonal Architecture | Adapter (inbound) + Infrastructure (outbound) |
+| Onion Architecture | Dependencies point inward, core doesn't depend on outer layers |
+| DDD | Aggregate root, value objects, domain events, anti-corruption layer |
+| CQRS | Command and query separation |
 
-### 1. 以业务为核心
+## Core Principles
 
-业务逻辑位于架构中心，不依赖外部技术实现。
+### 1. Business at the Core
 
-### 2. 依赖倒置
+Business logic is at the center of the architecture (Domain layer), independent of any technical framework.
 
-高层模块不依赖低层模块，两者都依赖抽象。领域层定义接口，基础设施层实现接口。
+```
+External Request → Adapter → App → Domain ← Infrastructure ← External Resources
+                                    ↑
+                              Business logic here
+```
 
-### 3. 分离关注点
+### 2. Dependency Inversion
 
-- **业务复杂度**：由领域层处理
-- **技术复杂度**：由基础设施层处理
+Traditional: `Business Layer → Data Layer` (business depends on technology)
 
-## 架构组件图
+COLA: `Data Layer → Business Layer` (technology depends on business)
+
+```java
+// Domain layer defines interface (no technology dependency)
+public interface UserGateway {
+    User getById(Long id);
+}
+
+// Infrastructure layer implements interface (depends on Domain layer)
+public class UserGatewayImpl implements UserGateway {
+    @Autowired
+    private UserMapper userMapper;  // Technical detail
+}
+```
+
+### 3. Separation of Concerns
+
+| Complexity Type | Handling Layer | Examples |
+|-----------------|----------------|----------|
+| Business Complexity | Domain | User state transitions, permission validation |
+| Technical Complexity | Infrastructure | Database access, caching, message queues |
+
+---
+
+## Architecture Diagram
 
 ```mermaid
 flowchart TB
-    subgraph ActiveAdapters["主动适配器"]
+    subgraph Adapters["Inbound Adapters"]
         direction LR
-        RPC_CLIENT(["RPC Client"])
-        APP_TERMINAL(["APP Terminal"])
-        MQ_CONSUMER(["MQ Consumer"])
-        JOB(["Job Scheduler"])
+        REST["REST API"]
+        RPC["RPC Provider"]
+        MQ["MQ Consumer"]
+        JOB["Job Scheduler"]
     end
 
-    subgraph Adapter["适配层 Adapter"]
-        ADAPTER_LAYER["eden-demo-cola-adapter<br/>入站适配器：REST / RPC / Job / MQ"]
+    subgraph Adapter["Adapter Layer"]
+        AL["eden-demo-cola-adapter<br/>Protocol adaptation, parameter validation"]
     end
 
-    subgraph App["应用层 App"]
-        APP_LAYER["eden-demo-cola-app<br/>CQRS: Command / Query"]
+    subgraph App["App Layer"]
+        APL["eden-demo-cola-app<br/>CQRS: Command / Query"]
     end
 
-    subgraph Domain["领域层 Domain"]
-        DOMAIN_LAYER["eden-demo-cola-domain<br/>聚合根 / 实体 / 值对象 / 事件<br/>领域服务 / Gateway 接口"]
+    subgraph Domain["Domain Layer"]
+        DL["eden-demo-cola-domain<br/>Aggregate roots, entities, value objects<br/>Domain services, Gateway interfaces"]
     end
 
-    subgraph Infra["基础设施层 Infrastructure"]
-        INFRA_LAYER["eden-demo-cola-infrastructure<br/>数据库 / 缓存 / MQ / RPC Client<br/>Gateway 实现"]
+    subgraph Infra["Infrastructure Layer"]
+        IL["eden-demo-cola-infrastructure<br/>Database, cache, MQ, RPC client<br/>Gateway implementations"]
     end
 
-    subgraph PassiveDrivers["被动驱动器"]
+    subgraph Drivers["Outbound Drivers"]
         direction LR
         MYSQL[("MySQL")]
         REDIS[("Redis")]
-        MQ[("MQ")]
+        MQP[("MQ")]
         ES[("Elasticsearch")]
     end
 
-    ActiveAdapters --> Adapter
+    Adapters --> Adapter
     Adapter --> App
     App --> Domain
     App --> Infra
-    INFRA_LAYER -.->|依赖倒置| DOMAIN_LAYER
-    Infra --> PassiveDrivers
+    IL -.->|Dependency Inversion| DL
+    Infra --> Drivers
 
-    style ADAPTER_LAYER fill:#90EE90
-    style APP_LAYER fill:#90EE90
-    style DOMAIN_LAYER fill:#90EE90
-    style INFRA_LAYER fill:#90EE90
+    style AL fill:#90EE90
+    style APL fill:#90EE90
+    style DL fill:#90EE90
+    style IL fill:#FFB6C1
 ```
 
-## 六边形架构映射
+---
 
-| 六边形架构 | COLA 架构 | 说明 |
-|-----------|----------|------|
-| 入站适配器 | Adapter 层 | 接收外部请求 |
-| 应用核心 | App + Domain 层 | 业务逻辑 |
-| 出站适配器 | Infrastructure 层 | 调用外部服务 |
-| 端口 | Gateway 接口 | 抽象定义 |
+## Hexagonal Architecture Mapping
 
-## CQRS 模式
+| Hexagonal Architecture | COLA Architecture | Description |
+|------------------------|-------------------|-------------|
+| Inbound Adapter | Adapter Layer | Receives external requests (HTTP/RPC/MQ) |
+| Application Core | App + Domain Layer | Business logic |
+| Outbound Adapter | Infrastructure Layer | Calls external services |
+| Port | Gateway Interface | Abstract definition (in Domain layer) |
 
-COLA 架构采用 CQRS（Command Query Responsibility Segregation）模式：
+---
 
-### 命令流程（写操作）
+## CQRS Pattern
 
-```
-Controller → CommandService → CmdExecutor → Domain → Gateway → Database
-```
+COLA uses CQRS (Command Query Responsibility Segregation), with different paths for commands and queries:
 
-- 经过领域层处理业务逻辑
-- 保证数据一致性
-
-### 查询流程（读操作）
-
-```
-Controller → QueryService → QryExecutor → Mapper → Database
-```
-
-- 绕过领域层，直接查询
-- 提升查询性能
-
-## 运行时序图
-
-### 场景一：HTTP 更新请求
-
-```
-1. 主动适配器 → Adapter: 发送写请求
-2. Adapter → App: 组装 DTO
-3. App: CQRS 解析命令参数
-4. App → Domain: 调用领域层
-5. Domain → Infrastructure: 通过防腐层执行写操作
-6. Infrastructure → 被动驱动器: 调用底层组件
-7. 返回结果
+```mermaid
+flowchart TB
+    subgraph Command["Command Flow (Write)"]
+        C1["Controller"] --> C2["CmdExecutor"] --> C3["Domain"] --> C4["Gateway"] --> C5[("Database")]
+    end
+    
+    subgraph Query["Query Flow (Read)"]
+        Q1["Controller"] --> Q2["QryExecutor"] --> Q3["Mapper"] --> Q4[("Database")]
+    end
+    
+    style C3 fill:#90EE90
+    style Q3 fill:#FFB6C1
 ```
 
-### 场景二：HTTP 查询请求
+| Type | Path | Characteristics |
+|------|------|-----------------|
+| Command | App → Domain → Infrastructure | Goes through Domain layer, ensures business rules |
+| Query | App → Infrastructure | Bypasses Domain layer, improves performance |
+
+### Why Can Queries Bypass Domain?
+
+- Queries don't change state, no need for business rule validation
+- Complex queries (multi-table joins, aggregations) are hard to express in Domain layer
+- Direct queries have better performance
+
+---
+
+## Module Responsibilities
+
+| Module | Responsibility | Dependencies |
+|--------|----------------|--------------|
+| **Adapter** | Inbound adaptation (REST/RPC/MQ/Job) | App |
+| **App** | Use case orchestration, CQRS, transaction boundaries | Domain, Infrastructure |
+| **Domain** | Core business logic, aggregate roots, domain services | Client (DTO only) |
+| **Infrastructure** | Technical implementation, Gateway implementation | Domain |
+| **Client** | External API definition, DTOs | None |
+| **Start** | Startup entry, configuration management | All |
+
+### Key Dependency Principle
 
 ```
-1. 主动适配器 → Adapter: 发送读请求
-2. Adapter → App: 组装 DTO
-3. App: CQRS 解析查询参数
-4. App → Infrastructure: 直接执行读操作（绕过 Domain）
-5. Infrastructure → 被动驱动器: 调用底层组件
-6. 返回结果
+Infrastructure → Domain (Dependency Inversion)
+Domain does NOT depend on Infrastructure
 ```
 
-## 设计原则
+---
 
-### 1. 单一职责原则（SRP）
+## Next Steps
 
-每个类只有一个变化的原因。
-
-### 2. 开闭原则（OCP）
-
-对扩展开放，对修改关闭。通过扩展点机制实现。
-
-### 3. 里氏替换原则（LSP）
-
-子类可以替换父类。
-
-### 4. 接口隔离原则（ISP）
-
-客户端不应依赖它不需要的接口。
-
-### 5. 依赖倒置原则（DIP）
-
-依赖抽象而非具体实现。Gateway 接口定义在 Domain 层，实现在 Infrastructure 层。
-
-## 扩展点机制
-
-COLA 提供扩展点机制，支持业务定制：
-
-```java
-// 定义扩展点
-@ExtensionPoint
-public interface UserExtPt {
-    void beforeCreate(User user);
-}
-
-// 实现扩展点
-@Extension(bizId = "vip")
-public class VipUserExtPt implements UserExtPt {
-    @Override
-    public void beforeCreate(User user) {
-        // VIP 用户特殊处理
-    }
-}
-```
-
-## 下一步
-
-- [[DDD 领域驱动设计|DDD-Design]] - 了解 DDD 战术设计
-- [[项目结构|Project-Structure]] - 查看代码组织
+- [[Why COLA|Why-COLA]] - Understand the problems COLA solves
+- [[Design Principles|Design-Principles]] - SOLID principles in COLA
+- [[DDD Tactical Design|DDD-Design]] - Aggregate roots, value objects, domain events

@@ -1,32 +1,34 @@
-# Git 分支管理
+# Git Workflow
 
-在敏捷开发场景下，传统 GitFlow 显得过于复杂。本项目采用简化的分支策略，适合快速迭代。
+**🌐 Language: English | [中文](Git-Workflow-zh-CN)**
 
-## 敏捷迭代周期
+In agile development scenarios, traditional GitFlow can be overly complex. This project uses a simplified branch strategy suitable for rapid iteration.
 
-本项目采用 **两周一迭代** 的敏捷开发模式，发版日固定为周二。
+## Agile Iteration Cycle
+
+This project adopts a **bi-weekly iteration** agile development model, with releases fixed on Tuesdays.
 
 ```
 ┌─────────┬─────────┬─────────┬─────────────────────┐
-│  编码   │  一测   │  二测   │       试运行        │
+│ Coding  │  QA1    │  QA2    │     Trial Run       │
 ├─────────┼─────────┼─────────┼─────────────────────┤
-│ 第1周   │ 周一    │ 周二    │ 周三 ~ 下周二       │
-│         │ 预发布  │ 线上灰度│ 全量上线            │
+│ Week 1  │ Monday  │ Tuesday │ Wed ~ Next Tuesday  │
+│         │ Staging │ Canary  │ Full Release        │
 └─────────┴─────────┴─────────┴─────────────────────┘
 ```
 
-| 阶段 | 时间节点 | 主要活动 |
-|------|----------|----------|
-| 编码 | 第1周 | 功能开发、代码审查、单元测试 |
-| 一测 | 周一 | 预发布环境部署、集成测试 |
-| 二测 | 周二 | 线上灰度发布、回归测试 |
-| 试运行 | 周三起 | 全量上线、监控观察 |
+| Phase | Timeline | Main Activities |
+|-------|----------|-----------------|
+| Coding | Week 1 | Feature development, code review, unit testing |
+| QA1 | Monday | Staging deployment, integration testing |
+| QA2 | Tuesday | Canary release, regression testing |
+| Trial Run | From Wednesday | Full release, monitoring |
 
-## 分支与环境对应
+## Branch and Environment Mapping
 
 ```mermaid
 flowchart TB
-    subgraph 分支
+    subgraph Branches
         A[feature/JIRA-xxx] --> B[develop]
         B --> C[master]
         C --> D[tag vx.x.x]
@@ -34,21 +36,21 @@ flowchart TB
         E --> B
     end
     
-    subgraph 环境
-        B -.-> F[一测环境]
-        C -.-> G[二测环境]
-        D -.-> H[生产环境]
+    subgraph Environments
+        B -.-> F[QA1 Environment]
+        C -.-> G[QA2 Environment]
+        D -.-> H[Production]
     end
 ```
 
-| 分支 | 环境 | 版本格式 | 说明 |
-|------|------|----------|------|
-| feature/* | 本地/开发 | x.x.x-SNAPSHOT | 功能开发分支 |
-| develop | 一测 | x.x.x-SNAPSHOT | 集成测试环境 |
-| master | 二测 | x.x.x-RC | 预发布环境 |
-| tag | 生产 | x.x.x | 正式发布版本 |
+| Branch | Environment | Version Format | Description |
+|--------|-------------|----------------|-------------|
+| feature/* | Local/Dev | x.x.x-SNAPSHOT | Feature development branch |
+| develop | QA1 | x.x.x-SNAPSHOT | Integration testing environment |
+| master | QA2 | x.x.x-RC | Pre-production environment |
+| tag | Production | x.x.x | Official release version |
 
-## 分支模型
+## Branch Model
 
 ```mermaid
 gitGraph
@@ -89,69 +91,69 @@ gitGraph
     merge hotfix/1.1.0
 ```
 
-## 分支类型
+## Branch Types
 
-| 分支类型 | 命名规范 | 生命周期 | 说明 |
-|----------|----------|----------|------|
-| main/master | main | 永久 | 生产代码，始终可部署 |
-| develop | develop | 永久 | 开发主线，集成功能 |
-| feature | feature/JIRA-xxx | 临时 | 新功能开发，关联 JIRA 任务 |
-| hotfix | hotfix/x.x.x | 临时 | 生产紧急修复 |
-| release | release/x.x.x | 临时 | 版本发布准备（可选） |
+| Branch Type | Naming Convention | Lifecycle | Description |
+|-------------|-------------------|-----------|-------------|
+| main/master | main | Permanent | Production code, always deployable |
+| develop | develop | Permanent | Development mainline, feature integration |
+| feature | feature/JIRA-xxx | Temporary | New feature development, linked to JIRA |
+| hotfix | hotfix/x.x.x | Temporary | Production emergency fixes |
+| release | release/x.x.x | Temporary | Release preparation (optional) |
 
-## Maven 版本管理
+## Maven Version Management
 
-### 版本号规范
+### Version Number Convention
 
-采用语义化版本 `MAJOR.MINOR.PATCH[-QUALIFIER]`：
+Using semantic versioning `MAJOR.MINOR.PATCH[-QUALIFIER]`:
 
-| 版本格式 | 说明 | 示例 |
-|----------|------|------|
-| x.x.x-SNAPSHOT | 开发快照版本 | 1.1.0-SNAPSHOT |
-| x.x.x-RC | 候选发布版本 | 1.1.0-RC |
-| x.x.x | 正式发布版本 | 1.1.0 |
+| Version Format | Description | Example |
+|----------------|-------------|---------|
+| x.x.x-SNAPSHOT | Development snapshot | 1.1.0-SNAPSHOT |
+| x.x.x-RC | Release candidate | 1.1.0-RC |
+| x.x.x | Official release | 1.1.0 |
 
-### 版本更新命令
+### Version Update Commands
 
 ```bash
-# 查看当前版本
+# Check current version
 mvn help:evaluate -Dexpression=project.version -q -DforceStdout
 
-# 更新为快照版本（开发阶段）
+# Update to snapshot version (development phase)
 mvn versions:set -DnewVersion=1.1.0-SNAPSHOT
 mvn versions:commit
 
-# 更新为候选版本（二测阶段）
+# Update to release candidate (QA2 phase)
 mvn versions:set -DnewVersion=1.1.0-RC
 mvn versions:commit
 
-# 更新为正式版本（发布阶段）
+# Update to official version (release phase)
 mvn versions:set -DnewVersion=1.1.0
 mvn versions:commit
 
-# 批量更新子模块版本
+# Batch update submodule versions
 mvn versions:set -DnewVersion=1.1.0 -DprocessAllModules=true
 mvn versions:commit
 ```
 
-### 版本与分支对应
+### Version and Branch Mapping
 
 ```bash
-# develop 分支 - 使用 SNAPSHOT 版本
+# develop branch - use SNAPSHOT version
 git checkout develop
 mvn versions:set -DnewVersion=1.2.0-SNAPSHOT
 mvn versions:commit
 git add pom.xml */pom.xml
 git commit -m "chore: bump version to 1.2.0-SNAPSHOT"
 
-# master 分支 - 使用 RC 版本
+# master branch - use RC version
 git checkout master
 mvn versions:set -DnewVersion=1.1.0-RC
 mvn versions:commit
 git add pom.xml */pom.xml
 git commit -m "chore: prepare release candidate 1.1.0-RC"
 
-# 发布 Tag - 使用正式版本
+# Release Tag - use official version
 mvn versions:set -DnewVersion=1.1.0
 mvn versions:commit
 git add pom.xml */pom.xml
@@ -159,66 +161,67 @@ git commit -m "chore: release version 1.1.0"
 git tag -a v1.1.0 -m "Release v1.1.0"
 ```
 
-## 工作流程
 
-### 1. 功能开发（常规需求）
+## Workflow
+
+### 1. Feature Development (Regular Requirements)
 
 ```bash
-# 从 develop 创建功能分支（以 JIRA 任务号命名）
+# Create feature branch from develop (named by JIRA task)
 git checkout develop
 git pull origin develop
 git checkout -b feature/JIRA-123
 
-# 开发完成后提交
+# Commit after development
 git add .
 git commit -m "feat(user): implement user login [JIRA-123]"
 
-# 推送并创建 PR
+# Push and create PR
 git push origin feature/JIRA-123
-# 在 GitHub/GitLab 创建 Pull Request 到 develop
+# Create Pull Request to develop on GitHub/GitLab
 ```
 
-### 2. 代码审查
+### 2. Code Review
 
 ```mermaid
 flowchart LR
-    A["创建 PR"] --> B["代码审查"]
-    B --> C{"审查通过?"}
-    C -->|是| D["合并到 develop"]
-    C -->|否| E["修改代码"]
+    A["Create PR"] --> B["Code Review"]
+    B --> C{"Review Passed?"}
+    C -->|Yes| D["Merge to develop"]
+    C -->|No| E["Modify Code"]
     E --> B
-    D --> F["删除功能分支"]
-    D --> G["一测环境自动部署"]
+    D --> F["Delete feature branch"]
+    D --> G["Auto deploy to QA1"]
 ```
 
-### 3. 测试通过合并
+### 3. Test Pass and Merge
 
 ```bash
-# 一测通过后，从 develop 合并到 master
+# After QA1 passes, merge develop to master
 git checkout master
 git pull origin master
 git merge develop
 git push origin master
 
-# 二测环境自动部署
-# CI/CD 流水线自动触发
+# Auto deploy to QA2
+# CI/CD pipeline triggers automatically
 ```
 
-### 4. 版本发布
+### 4. Version Release
 
 ```bash
-# 二测通过后，更新版本号并打 Tag
+# After QA2 passes, update version and create Tag
 git checkout master
 mvn versions:set -DnewVersion=1.1.0
 mvn versions:commit
 git add pom.xml */pom.xml
 git commit -m "chore: release version 1.1.0"
 
-# 创建发布 Tag
+# Create release Tag
 git tag -a v1.1.0 -m "Release v1.1.0"
 git push origin master --tags
 
-# 合并回 develop 并更新版本号
+# Merge back to develop and update version
 git checkout develop
 git merge master
 mvn versions:set -DnewVersion=1.2.0-SNAPSHOT
@@ -228,26 +231,26 @@ git commit -m "chore: bump version to 1.2.0-SNAPSHOT"
 git push origin develop
 ```
 
-### 5. 紧急需求处理
+### 5. Urgent Requirement Handling
 
-当迭代中途有紧急需求需要快速上线时：
+When urgent requirements need quick release mid-iteration:
 
 ```bash
-# 从最新快照（Tag）拉取分支
+# Create branch from latest snapshot (Tag)
 git checkout v1.1.0
 git checkout -b feature/JIRA-456
 
-# 紧急开发
+# Urgent development
 git add .
 git commit -m "feat: urgent feature [JIRA-456]"
 
-# 测试通过后直接合并到 master
+# Merge directly to master after testing
 git checkout master
 git pull origin master
 git merge feature/JIRA-456
-# 可能需要解决冲突
+# May need to resolve conflicts
 
-# 创建紧急发布 Tag
+# Create urgent release Tag
 mvn versions:set -DnewVersion=1.2.0
 mvn versions:commit
 git add pom.xml */pom.xml
@@ -255,30 +258,30 @@ git commit -m "chore: urgent release version 1.2.0"
 git tag -a v1.2.0 -m "Urgent Release v1.2.0"
 git push origin master --tags
 
-# 同步到 develop
+# Sync to develop
 git checkout develop
 git merge master
 git push origin develop
 ```
 
-### 6. 热修复（Hotfix）
+### 6. Hotfix
 
-生产环境发现严重 Bug 需要紧急修复：
+When critical bugs are found in production:
 
 ```bash
-# 从生产 Tag 创建热修复分支
+# Create hotfix branch from production Tag
 git checkout v1.1.0
 git checkout -b hotfix/1.1.0
 
-# 修复问题
+# Fix the issue
 git add .
 git commit -m "fix: critical security issue"
 
-# 合并到 master
+# Merge to master
 git checkout master
 git merge hotfix/1.1.0
 
-# 创建修复版本 Tag
+# Create hotfix version Tag
 mvn versions:set -DnewVersion=1.1.1
 mvn versions:commit
 git add pom.xml */pom.xml
@@ -286,18 +289,18 @@ git commit -m "chore: hotfix release version 1.1.1"
 git tag -a v1.1.1 -m "Hotfix v1.1.1"
 git push origin master --tags
 
-# 同步到 develop（确保一测分支最新）
+# Sync to develop (ensure QA1 branch is up to date)
 git checkout develop
 git merge hotfix/1.1.0
 git push origin develop
 
-# 删除热修复分支
+# Delete hotfix branch
 git branch -d hotfix/1.1.0
 ```
 
-## 提交规范
+## Commit Convention
 
-### Commit Message 格式
+### Commit Message Format
 
 ```
 <type>(<scope>): <subject> [JIRA-xxx]
@@ -307,113 +310,113 @@ git branch -d hotfix/1.1.0
 <footer>
 ```
 
-### Type 类型
+### Type Categories
 
-| 类型 | 说明 |
-|------|------|
-| feat | 新功能 |
-| fix | Bug 修复 |
-| docs | 文档更新 |
-| style | 代码格式（不影响功能） |
-| refactor | 重构（不是新功能或修复） |
-| perf | 性能优化 |
-| test | 测试相关 |
-| chore | 构建/工具变动 |
+| Type | Description |
+|------|-------------|
+| feat | New feature |
+| fix | Bug fix |
+| docs | Documentation update |
+| style | Code formatting (no functional change) |
+| refactor | Refactoring (not new feature or fix) |
+| perf | Performance optimization |
+| test | Test related |
+| chore | Build/tool changes |
 
-### 示例
+### Examples
 
 ```bash
-# 新功能（关联 JIRA）
+# New feature (linked to JIRA)
 git commit -m "feat(user): add user registration [JIRA-123]"
 
-# Bug 修复
+# Bug fix
 git commit -m "fix(auth): fix token expiration issue [JIRA-456]"
 
-# 文档更新
+# Documentation update
 git commit -m "docs: update README"
 
-# 重构
+# Refactoring
 git commit -m "refactor(order): simplify order processing logic"
 ```
 
-## 保护规则
+## Protection Rules
 
-### master 分支
+### master Branch
 
-- ✅ 禁止直接推送
-- ✅ 需要 Pull Request
-- ✅ 需要代码审查（至少 1 人）
-- ✅ 需要 CI 通过
-- ✅ 禁止强制推送
+- ✅ No direct push
+- ✅ Requires Pull Request
+- ✅ Requires code review (at least 1 person)
+- ✅ Requires CI pass
+- ✅ No force push
 
-### develop 分支
+### develop Branch
 
-- ✅ 需要 Pull Request
-- ✅ 需要代码审查
-- ✅ 需要 CI 通过
+- ✅ Requires Pull Request
+- ✅ Requires code review
+- ✅ Requires CI pass
 
-## 冲突解决
+## Conflict Resolution
 
 ```bash
-# 更新本地 develop
+# Update local develop
 git checkout develop
 git pull origin develop
 
-# 切换到功能分支并 rebase
+# Switch to feature branch and rebase
 git checkout feature/JIRA-xxx
 git rebase develop
 
-# 解决冲突后继续
+# Continue after resolving conflicts
 git add .
 git rebase --continue
 
-# 强制推送（仅限个人分支）
+# Force push (only for personal branches)
 git push origin feature/JIRA-xxx --force-with-lease
 ```
 
-## 版本发布检查清单
+## Release Checklist
 
-发布前请确认以下事项：
+Please confirm the following before release:
 
-- [ ] 所有功能分支已合并到 develop
-- [ ] 一测环境测试通过
-- [ ] develop 已合并到 master
-- [ ] 二测环境测试通过
-- [ ] 版本号已更新（移除 SNAPSHOT/RC）
-- [ ] CHANGELOG.md 已更新
-- [ ] Tag 已创建并推送
-- [ ] develop 版本号已更新为下一个 SNAPSHOT
-- [ ] 相关 JIRA 任务状态已更新
+- [ ] All feature branches merged to develop
+- [ ] QA1 environment testing passed
+- [ ] develop merged to master
+- [ ] QA2 environment testing passed
+- [ ] Version number updated (removed SNAPSHOT/RC)
+- [ ] CHANGELOG.md updated
+- [ ] Tag created and pushed
+- [ ] develop version updated to next SNAPSHOT
+- [ ] Related JIRA tasks status updated
 
-## 最佳实践
+## Best Practices
 
-1. **小步提交**：每个提交只做一件事
-2. **频繁同步**：经常从 develop 拉取更新
-3. **及时清理**：合并后删除功能分支
-4. **有意义的提交信息**：清晰描述变更内容，关联 JIRA 任务号
-5. **代码审查**：所有代码必须经过审查
-6. **版本一致**：确保 Maven 版本与 Git 分支/Tag 对应
-7. **快照管理**：开发阶段使用 SNAPSHOT，发布时移除
+1. **Small commits**: Each commit does one thing
+2. **Frequent sync**: Regularly pull updates from develop
+3. **Timely cleanup**: Delete feature branches after merge
+4. **Meaningful commit messages**: Clearly describe changes, link JIRA task
+5. **Code review**: All code must be reviewed
+6. **Version consistency**: Ensure Maven version matches Git branch/Tag
+7. **Snapshot management**: Use SNAPSHOT during development, remove on release
 
-## 常见问题
+## FAQ
 
-### Q: 如何处理多个功能分支的冲突？
+### Q: How to handle conflicts between multiple feature branches?
 
-优先合并基础功能，后续功能分支 rebase 到最新 develop 后再合并。
+Merge base features first, then rebase subsequent feature branches to latest develop before merging.
 
-### Q: 紧急需求和正常迭代冲突怎么办？
+### Q: What if urgent requirements conflict with normal iteration?
 
-紧急需求从最新 Tag 拉取，独立测试后直接合并 master，再同步到 develop。
+Pull urgent requirements from latest Tag, test independently, merge directly to master, then sync to develop.
 
-### Q: 版本号什么时候更新？
+### Q: When to update version numbers?
 
-- 创建功能分支时：不更新
-- 合并到 develop 时：保持 SNAPSHOT
-- 合并到 master 时：更新为 RC（可选）
-- 创建 Tag 时：更新为正式版本
-- Tag 后回到 develop：更新为下一个 SNAPSHOT
+- Creating feature branch: No update
+- Merging to develop: Keep SNAPSHOT
+- Merging to master: Update to RC (optional)
+- Creating Tag: Update to official version
+- After Tag back to develop: Update to next SNAPSHOT
 
-## 下一步
+## Next Steps
 
-- [[持续集成|CI-CD]] - 配置自动化流水线
-- [[快速开始|Quick-Start]] - 开始开发
+- [[CI/CD|CI-CD]] - Configure automation pipeline
+- [[Quick Start|Quick-Start]] - Start development
